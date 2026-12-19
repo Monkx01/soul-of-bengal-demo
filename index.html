@@ -218,6 +218,43 @@ body.open .drawer{transform:none}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate3d(-50%,calc(100% + 60px),0);opacity:0;visibility:hidden;background:var(--night);color:#fff;border-radius:40px;padding:12px 22px;font-size:14px;font-weight:600;z-index:85;transition:transform .5s var(--ease),opacity .3s,visibility 0s .5s}
 .toast.show{transform:translate3d(-50%,0,0);opacity:1;visibility:visible;transition:transform .5s var(--ease),opacity .3s,visibility 0s}
 
+
+/* owner view: send an offer */
+.owner{background:var(--cream)}
+.ogrid{display:grid;grid-template-columns:1.15fr .85fr;gap:64px;align-items:start;margin-top:56px}
+.dash{background:#fff;border:1px solid var(--line);border-radius:26px;padding:30px;box-shadow:0 30px 60px -40px rgba(58,14,14,.35)}
+.dash .top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:22px}
+.dash .top b{color:var(--maroon-d);font-family:Fraunces,serif;font-weight:500;font-size:18px}
+.dash .live{display:inline-flex;align-items:center;gap:7px}.dash .live:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--veg);box-shadow:0 0 0 4px rgba(47,122,74,.15)}
+.step{margin-bottom:22px}.step>label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:10px 14px;font-size:13.5px;text-align:left;line-height:1.3;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s;color:var(--ink);font-family:inherit}
+.chip small{display:block;color:var(--muted);font-size:11.5px}
+.chip.on{border-color:var(--maroon);background:#fff;box-shadow:0 0 0 3px rgba(122,31,31,.12)}
+.dash textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-size:14px;background:var(--paper);color:var(--ink);resize:vertical}
+.chan{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}.chan label{display:flex!important;flex-direction:row!important;align-items:center;gap:7px;cursor:pointer;margin:0;font-size:13.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink)}
+.chan input{accent-color:var(--maroon);width:16px;height:16px}
+.sendrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:6px}
+.btn.maroon{background:var(--maroon);color:#fff}.btn.maroon:before{background:var(--brick)}
+.prog{flex:1;min-width:140px;height:6px;border-radius:6px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--turmeric)}
+.results{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+.res{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--paper)}
+.res b{display:block;font-family:Fraunces,serif;font-weight:400;font-size:26px;color:var(--maroon-d);line-height:1.1}
+.res span{font-size:11.5px;color:var(--muted)}
+.res.hl{background:var(--maroon-d);border-color:var(--maroon-d)}.res.hl b{color:var(--gold)}.res.hl span{color:#e7d3c2}
+.phone{width:300px;max-width:100%;margin:0 auto;border-radius:40px;background:#1a1414;padding:12px;box-shadow:0 40px 80px -30px rgba(31,8,8,.55)}
+.screen{border-radius:30px;overflow:hidden;background:#efe6da}
+.wa-h{background:#1f3b34;color:#fff;display:flex;align-items:center;gap:10px;padding:16px 14px 12px}
+.wa-h i{width:34px;height:34px;border-radius:50%;background:var(--turmeric);display:grid;place-items:center;font-style:normal;font-family:Fraunces,serif;color:var(--maroon-d);font-weight:600}
+.wa-h b{font-size:14px;display:block;line-height:1.2}.wa-h small{font-size:11px;opacity:.75}
+.wa-b{min-height:380px;padding:18px 12px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;background:#efe6da radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px) 0 0/14px 14px}
+.bub{align-self:flex-start;max-width:88%;background:#fff;border-radius:4px 14px 14px 14px;padding:9px 11px 18px;font-size:13px;line-height:1.45;color:#1c1c1c;position:relative;box-shadow:0 1px 1px rgba(0,0,0,.08);white-space:pre-wrap;word-wrap:break-word}
+.bub .tm{position:absolute;right:9px;bottom:4px;font-size:10px;color:#8a8a8a}
+.bub .cta{display:block;margin:8px -11px -10px;border-top:1px solid #eee;padding:8px;text-align:center;color:#0a7cff;font-weight:600}
+.bub.new{animation:bub .5s var(--ease)}@keyframes bub{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.pnote{text-align:center;font-size:12px;color:var(--muted);margin-top:16px}
+@media (max-width:960px){.ogrid{grid-template-columns:1fr;gap:40px}.results{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.dash{padding:20px;border-radius:20px}.chip{padding:9px 11px;font-size:13px}}
 @media (max-width:960px){
   .links{display:none}
   .menu{grid-template-columns:1fr 1fr}
@@ -259,7 +296,7 @@ body.open .drawer{transform:none}
   <div class="demo-bar"><b>Design concept</b> made by Soumen Kundu to show Soul of Bengal what its own ordering website could look like. Not the official website: dishes and prices are samples and no real orders are placed.</div>
   <div class="wrap nav">
     <a href="#top" class="brand" data-cursor><span class="serif">Soul of Bengal</span><span class="bn">সোল অফ বেঙ্গল</span></a>
-    <nav class="links"><a href="#menu">Menu</a><a href="#offers">Rewards</a><a href="#book">Book a table</a><a href="#visit">Visit us</a></nav>
+    <nav class="links"><a href="#menu">Menu</a><a href="#offers">Rewards</a><a href="#owner">For owners</a><a href="#book">Book a table</a><a href="#visit">Visit us</a></nav>
     <button class="cart-btn magnetic" id="openCart" aria-label="Open cart" data-cursor>Cart <span class="count" id="count">0</span></button>
   </div>
 </header>
@@ -343,6 +380,52 @@ body.open .drawer{transform:none}
       <div class="bar"><i id="ptsBar"></i></div>
       <div class="foot"><span>Member since Dec 2026</span><span class="bn">সোল অফ বেঙ্গল</span></div>
     </div></div>
+  </div>
+</section>
+
+
+<section class="owner pad" id="owner">
+  <div class="wrap">
+    <div class="sh">
+      <div class="kick reveal">Your side · restaurant dashboard</div>
+      <h2 class="split">Send an offer, <em>fill the tables</em></h2>
+      <p class="reveal">Every guest who orders directly is saved in your own customer list. Pick who to reach, pick an offer, and send it on WhatsApp, SMS or app notification in seconds. Try it below.</p>
+    </div>
+    <div class="ogrid">
+      <div class="dash reveal">
+        <div class="top"><b>Offers</b><span class="live">1,240 customers in your list</span></div>
+        <div class="step"><label>1 · Who should get it?</label>
+          <div class="chips" id="aud">
+            <button class="chip on" data-n="1240" data-name="Ananya">All regulars<small>1,240 customers</small></button>
+            <button class="chip" data-n="318" data-name="Rahul">Haven't ordered in 30 days<small>318 customers</small></button>
+            <button class="chip" data-n="22" data-name="Priya">Birthday this week<small>22 customers</small></button>
+          </div></div>
+        <div class="step"><label>2 · Choose an offer</label>
+          <div class="chips" id="tpl">
+            <button class="chip on" data-k="0">Weekend thali 20% off</button>
+            <button class="chip" data-k="1">₹100 off, we miss you</button>
+            <button class="chip" data-k="2">Free mishti doi</button>
+          </div></div>
+        <div class="step"><label>3 · Message (edit freely · {name} becomes each customer's name)</label><textarea id="omsg" aria-label="Offer message"></textarea></div>
+        <div class="step"><label>4 · Send by</label>
+          <div class="chan"><label><input type="checkbox" checked> WhatsApp</label><label><input type="checkbox" checked> App notification</label><label><input type="checkbox"> SMS</label></div></div>
+        <div class="sendrow"><button class="btn maroon" id="osend"><span>Send offer</span></button><div class="prog"><i id="oprog"></i></div></div>
+        <div class="results" id="ores">
+          <div class="res"><b id="rSent">0</b><span>delivered</span></div>
+          <div class="res"><b id="rOpen">0</b><span>opened</span></div>
+          <div class="res"><b id="rOrd">0</b><span>orders from offer</span></div>
+          <div class="res hl"><b id="rSales">₹0</b><span>sales, no commission</span></div>
+        </div>
+        <p class="note">Sample numbers to show how it works. In the real dashboard these come from your own orders.</p>
+      </div>
+      <div class="reveal">
+        <div class="phone"><div class="screen">
+          <div class="wa-h"><i>S</i><div><b>Soul of Bengal</b><small>Business account</small></div></div>
+          <div class="wa-b" id="wab"><div class="bub" id="obub"></div></div>
+        </div></div>
+        <p class="pnote">What your customer sees on WhatsApp</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -609,6 +692,45 @@ renderCart();
   gsap.from("#ptsBar", { scaleX: 0, duration: 1.8, ease: "expo.out", scrollTrigger: { trigger: "#pcard", start: "top 85%" } });
   gsap.from("footer .huge", { yPercent: 30, opacity: 0, ease: "none", scrollTrigger: { trigger: "footer", start: "top bottom", end: "top 40%", scrub: true } });
   addEventListener("load", () => ScrollTrigger.refresh());
+})();
+</script>
+
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const T = [
+    "Hi {name}! This weekend only: 20% off the Maharaja Thali when you order direct from Soul of Bengal. Use code WEEKEND20 at checkout. 🍛",
+    "Hi {name}, we miss you at Soul of Bengal! Here's ₹100 off your next order, valid till Sunday. Code: COMEBACK100 ❤️",
+    "Happy birthday {name}! 🎂 Your mishti doi is on us with any order this week. Code: BDAYDOI"
+  ];
+  const aud = $("#aud"), tpl = $("#tpl"), msg = $("#omsg"), bub = $("#obub");
+  if (!aud) return;
+  let name = "Ananya", n = 1240;
+  const time = () => new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const esc = t => t.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  function preview(anim) { bub.innerHTML = esc(msg.value.replace(/\{name\}/g, name)) + '<span class="cta">Order now</span><span class="tm">' + time() + '</span>';
+    if (anim) { bub.classList.remove("new"); void bub.offsetWidth; bub.classList.add("new"); } }
+  function pick(group, btn) { group.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === btn)); }
+  aud.addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; pick(aud, b); n = +b.dataset.n; name = b.dataset.name; preview(true); reset(); });
+  tpl.addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; pick(tpl, b); msg.value = T[+b.dataset.k]; preview(true); reset(); });
+  msg.addEventListener("input", () => preview(false));
+  msg.value = T[0]; preview(false);
+  const out = { s: $("#rSent"), o: $("#rOpen"), r: $("#rOrd"), m: $("#rSales") }, prog = $("#oprog");
+  const fmt = v => Math.round(v).toLocaleString("en-IN");
+  function reset() { out.s.textContent = out.o.textContent = out.r.textContent = "0"; out.m.textContent = "₹0"; prog.style.width = "0"; }
+  let busy = false;
+  $("#osend").addEventListener("click", () => {
+    if (busy) return; busy = true; reset(); preview(true);
+    const goal = { s: n, o: n * .82, r: Math.max(2, n * .06), m: Math.max(2, n * .06) * 640 }, v = { s: 0, o: 0, r: 0, m: 0, p: 0 };
+    const draw = () => { out.s.textContent = fmt(v.s); out.o.textContent = fmt(v.o); out.r.textContent = fmt(v.r); out.m.textContent = "₹" + fmt(v.m); prog.style.width = v.p + "%"; };
+    if (window.gsap && !window.__reduce) {
+      gsap.timeline({ onUpdate: draw, onComplete: () => busy = false })
+        .to(v, { p: 100, s: goal.s, duration: 1.4, ease: "power2.inOut" })
+        .to(v, { o: goal.o, duration: 1.2, ease: "power2.out" }, "-=.4")
+        .to(v, { r: goal.r, m: goal.m, duration: 1.6, ease: "power3.out" }, "-=.6");
+    } else { Object.assign(v, goal, { p: 100 }); draw(); busy = false; }
+  });
 })();
 </script>
 

@@ -376,7 +376,7 @@ body.open .drawer{transform:none}
   <div class="huge">Khub<br><em>bhalo</em> khabar.</div>
   <div class="bottom">
     <div><div class="serif" style="color:#fff;font-size:24px">Soul of Bengal</div><div class="bn" style="color:var(--turmeric)">সোল অফ বেঙ্গল</div></div>
-    <div>Concept website designed and built by <b style="color:#fff">Soumen Kundu</b>, freelance web &amp; app developer, Kolkata.<br>Not affiliated with or endorsed by Soul of Bengal.</div>
+    <div>Concept website designed and built by <b style="color:#fff">Soumen Kundu</b>, freelance web &amp; app developer, Kolkata.<br>Not affiliated with or endorsed by Soul of Bengal.<br><span style="opacity:.6;font-size:11px">3D food photos from Wikimedia Commons by Pkd2512, Marajozkee, SDBeast, Billjones94, Soalily, Debasree1983 (CC BY-SA 4.0) and Anna Frodesiak (CC0).</span></div>
   </div>
 </div></footer>
 
@@ -642,7 +642,7 @@ Object.assign(key.shadow.camera, { left: -3.4, right: 3.4, top: 3.4, bottom: -3.
 key.shadow.bias = -.0004; key.shadow.normalBias = .025; key.shadow.radius = 4;
 scene.add(key, key.target);
 const rim = new THREE.DirectionalLight(0xff8a50, 1.3); rim.position.set(-6, 3, -4); scene.add(rim);
-const fill = new THREE.DirectionalLight(0xfff1dc, .35); fill.position.set(-2, 4, 6); scene.add(fill);
+const fill = new THREE.DirectionalLight(0xfff1dc, .7); fill.position.set(-2, 4, 6); scene.add(fill);
 
 /* ---------- procedural textures ---------- */
 const cnv = n => { const c = document.createElement("canvas"); c.width = c.height = n; return [c, c.getContext("2d")]; };
@@ -715,12 +715,30 @@ function foodTex(o) {
   g.globalAlpha = 1;
   return { map: tex(c, true), normalMap: normalFrom(c, o.bump || 3) };
 }
+/* real food photographs (Wikimedia Commons, credited in the footer), cropped to a circle at runtime.
+   Each starts with the procedural texture and swaps to the photo the moment it arrives, so nothing ever waits. */
+const WM = "https://thumb.wikimedia.org/wikipedia/commons/thumb/", UP = "https://upload.wikimedia.org/wikipedia/commons/";
+function photo(m, url, cx, cy, r, bump = 2.5, tone = 1, tint = 0xffffff) {
+  const img = new Image(); img.crossOrigin = "anonymous"; img.decoding = "async";
+  img.onload = () => {
+    const n = small ? 512 : 1024, [c, g] = cnv(n), W = img.naturalWidth, H = img.naturalHeight, side = 2 * r * W;
+    g.filter = `saturate(${1.08 * tone}) contrast(1.06)`;
+    g.drawImage(img, cx * W - side / 2, cy * H - side / 2, side, side, 0, 0, n, n); g.filter = "none";
+    const map = tex(c, true); map.generateMipmaps = true;
+    const [hc, hg] = cnv(256); hg.drawImage(c, 0, 0, 256, 256);
+    const old = [m.map, m.normalMap]; m.map = map; m.normalMap = normalFrom(hc, bump); m.color.set(tint); m.envMapIntensity = .28; m.clearcoat = Math.min(m.clearcoat, .22); m.needsUpdate = true;
+    renderer.initTexture(m.map); renderer.initTexture(m.normalMap); old.forEach(t => t && t.dispose());
+  };
+  img.src = url;
+}
 const surfGeo = (r, dome) => { const g = new THREE.RingGeometry(0, r, 48, 8), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), d = Math.hypot(x, y) / r; p.setZ(i, dome * (1 - d * d) + nz(x * 4, y * 4, 1) * dome * .25); }
   g.computeVertexNormals(); g.rotateX(-Math.PI / 2); return g; };
-const gravy = (o, phys) => new THREE.MeshPhysicalMaterial({ ...foodTex(o), roughness: phys.r ?? .4, clearcoat: (phys.cc ?? .5) * .6, clearcoatRoughness: phys.ccr ?? .25, normalScale: new THREE.Vector2(.6, .6), envMapIntensity: .4 });
+const gravy = (o, phys) => new THREE.MeshPhysicalMaterial({ ...foodTex(o), roughness: phys.r ?? .4, clearcoat: (phys.cc ?? .5) * .6, clearcoatRoughness: phys.ccr ?? .25, normalScale: new THREE.Vector2(.6, .6), envMapIntensity: .3 });
 const mat = (color, r, cc = 0, extra = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: r, clearcoat: cc * .7, clearcoatRoughness: .3, envMapIntensity: .5, ...extra });
 
+function planarUV(geo, r) { const p = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / (2 * r) + .5, .5 - p.getZ(i) / (2 * r)); uv.needsUpdate = true; return geo; }
 const G = { rock: lumpy(new THREE.IcosahedronGeometry(1, 3), .22, 1.2), cube: rounded(1, 1, 1, .22), half: lumpy(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), .05),
   disc: new THREE.CylinderGeometry(1, 1, 1, 20), bean: lumpy(new THREE.SphereGeometry(1, 16, 10), .12), sliver: rounded(1, .3, .5, .12) };
 function scatter(group, geo, material, count, s, y, rad = .4, flat = 1) {
@@ -743,42 +761,46 @@ const leaf = (() => { const n = 256, [c, g] = cnv(n); const gr = g.createLinearG
   g.globalAlpha = 1; return new THREE.MeshPhysicalMaterial({ map: tex(c, true), normalMap: normalFrom(c, 2), roughness: .35, clearcoat: .6, clearcoatRoughness: .2, envMapIntensity: .7 }); })();
 
 const DISHES = [
-  { name: "shukto", surf: { base: "#d6bf86", dark: "#957636", light: "#ecd8a4", specks: [["#6a4a20", 60, 1.6]] }, ph: { r: .45, cc: .3 },
+  { name: "shukto", photo: [WM + "2/24/Shukto%2C_a_Bengali_dish.jpg/960px-Shukto%2C_a_Bengali_dish.jpg", .55, .37, .17, 2.5], surf: { base: "#d6bf86", dark: "#957636", light: "#ecd8a4", specks: [["#6a4a20", 60, 1.6]] }, ph: { r: .45, cc: .3 },
     add: (g, y) => { scatter(g, G.cube, mat(0xeee0bd, .5, .2), 7, [.085, .085, .085], y); scatter(g, G.cube, mat(0xd8893a, .45, .3), 4, [.08, .08, .08], y);
       scatter(g, G.disc, mat(0x5f8a2e, .4, .4), 5, [.075, .025, .075], y + .01, .38, 2); } },
-  { name: "dal", surf: { base: "#dc9a16", dark: "#9c5a06", light: "#f2c03a", oil: 10, specks: [["#2a1a0a", 70, 1.6], ["#a8321a", 18, 2.4]] }, ph: { r: .3, cc: .75, ccr: .15 },
+  { name: "dal", photo: [WM + "0/06/Cholar_daal_-_Kolkata_-_West_Bengal.jpg/960px-Cholar_daal_-_Kolkata_-_West_Bengal.jpg", .5, .5, .3, 1.5], surf: { base: "#dc9a16", dark: "#9c5a06", light: "#f2c03a", oil: 10, specks: [["#2a1a0a", 70, 1.6], ["#a8321a", 18, 2.4]] }, ph: { r: .3, cc: .75, ccr: .15 },
     add: (g, y) => { scatter(g, G.sliver, mat(0xfbf6ea, .55), 9, [.08, .08, .08], y - .01); scatter(g, G.bean, mat(0x4a2412, .3, .6), 7, [.03, .025, .045], y - .005); } },
-  { name: "paturi", surf: { base: "#b68c1c", dark: "#74540c", light: "#d8b23a", specks: [["#3a2a10", 50, 1.4]] }, ph: { r: .4, cc: .4 },
+  { name: "paturi", photo: [WM + "c/c8/Bhetki_Paturi.jpg/960px-Bhetki_Paturi.jpg", .64, .64, .16, 3], surf: { base: "#b68c1c", dark: "#74540c", light: "#d8b23a", specks: [["#3a2a10", 50, 1.4]] }, ph: { r: .4, cc: .4 },
     add: (g, y) => { const p = new THREE.Mesh(rounded(.82, .2, .5, .09), leaf); p.position.set(0, y + .1, 0); p.rotation.y = .5; p.castShadow = true; g.add(p);
       const tie = new THREE.Mesh(new THREE.TorusGeometry(.26, .012, 6, 40), mat(0xd9c79a, .8)); tie.scale.set(1, 1, .45); tie.position.copy(p.position); tie.rotation.set(0, .5, Math.PI / 2); g.add(tie); } },
-  { name: "mangsho", surf: { base: "#561c07", dark: "#260902", light: "#86320e", oil: 16, oilCol: "#e0521a", bump: 4 }, ph: { r: .3, cc: .8, ccr: .12 },
+  { name: "mangsho", photo: [WM + "d/d9/Mutton_Kasha.jpg/960px-Mutton_Kasha.jpg", .46, .5, .25, 3.5, 1.15], surf: { base: "#561c07", dark: "#260902", light: "#86320e", oil: 16, oilCol: "#e0521a", bump: 4 }, ph: { r: .3, cc: .8, ccr: .12 },
     add: (g, y) => { scatter(g, G.rock, mat(0x5a210d, .38, .7), 6, [.13, .1, .12], y, .33); scatter(g, G.half, mat(0xc98a3a, .4, .5), 2, [.12, .12, .12], y - .01, .25); } },
-  { name: "posto", surf: { base: "#d9c88a", dark: "#a48f52", light: "#eddfaa", specks: [["#f6f2e4", 400, 1.2], ["#9a8a60", 120, .9]] }, ph: { r: .45, cc: .2 },
+  { name: "posto", photo: [WM + "2/21/Aloo_Posto.jpg/960px-Aloo_Posto.jpg", .5, .48, .3, 3], surf: { base: "#d9c88a", dark: "#a48f52", light: "#eddfaa", specks: [["#f6f2e4", 400, 1.2], ["#9a8a60", 120, .9]] }, ph: { r: .45, cc: .2 },
     add: (g, y) => { scatter(g, G.cube, mat(0xe8cf84, .5, .25), 10, [.09, .085, .09], y); scatter(g, G.disc, mat(0x3c8a28, .3, .7), 3, [.035, .12, .035], y + .02, .35, 3); } },
-  { name: "doi", surf: { base: "#b06a30", dark: "#743a14", light: "#d08e50", bump: 1.2 }, ph: { r: .4, cc: .25 }, clay: true, add: () => {} }
+  { name: "doi", surf: { base: "#8e4a1a", dark: "#5e2c0c", light: "#b4703a", bump: 1.2 }, ph: { r: .4, cc: .25 }, clay: true, add: () => {} }
 ];
 const bowls = [], N = 6, R = 2.0;
 DISHES.forEach((d, i) => {
   const a = -Math.PI / 2 + i / N * Math.PI * 2 + .35, g = new THREE.Group(), inner = new THREE.Group();
   const body = new THREE.Mesh(d.clay ? bhaarGeo : bowlGeo, d.clay ? clay : brass); body.castShadow = true; body.receiveShadow = true; inner.add(body);
-  const y = d.clay ? .45 : .36, s = new THREE.Mesh(surfGeo(d.clay ? .56 : .59, d.clay ? .005 : .035), gravy(d.surf, d.ph)); s.position.y = y; s.receiveShadow = true; inner.add(s);
-  d.add(inner, y + .02);
+  const y = d.clay ? .45 : .36, gm = gravy(d.surf, d.ph), s = new THREE.Mesh(surfGeo(d.clay ? .56 : .59, d.clay ? .005 : .045), gm); s.position.y = y; s.receiveShadow = true; inner.add(s);
+  if (d.photo) photo(gm, ...d.photo); else d.add(inner, y + .02);
   g.add(inner); g.userData = { a, i, seed: rand(0, 6.28), h: .85 + rand(0, .55), inner }; thali.add(g); bowls.push(g);
 });
 
 /* rice: a soft mound covered in real grains */
 const riceMat = mat(0xf6f1e4, .55, .1, { sheen: .5, sheenColor: new THREE.Color(0xffffff) });
 const rice = new THREE.Group();
-const mound = new THREE.Mesh(lumpy(new THREE.SphereGeometry(.82, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), .03, 2), mat(0xe9e2d0, .7)); mound.scale.set(1, .55, 1); mound.castShadow = true; rice.add(mound);
-const GR = small ? 600 : 1200, grains = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.017, .05, 1, 5), riceMat, GR), o3 = new THREE.Object3D(), up = new THREE.Vector3();
-for (let i = 0; i < GR; i++) { const u = rand(0, 6.283), v = Math.acos(rand(.04, 1)); up.set(Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u));
+const riceSurf = new THREE.MeshPhysicalMaterial({ color: 0xf3efe6, roughness: .55, sheen: .4, sheenColor: new THREE.Color(0xffffff), envMapIntensity: .5 });
+const mound = new THREE.Mesh(planarUV(lumpy(new THREE.SphereGeometry(.82, 48, 20, 0, Math.PI * 2, 0, Math.PI / 2), .03, 2), .82), riceSurf);
+photo(riceSurf, UP + "7/77/Steamed_rice_in_bowl_01.jpg", .5, .28, .15, 4); mound.scale.set(1, .55, 1); mound.castShadow = true; rice.add(mound);
+const GR = small ? 220 : 420, grains = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.017, .05, 1, 5), riceMat, GR), o3 = new THREE.Object3D(), up = new THREE.Vector3();
+for (let i = 0; i < GR; i++) { const u = rand(0, 6.283), v = Math.acos(rand(.02, .45)); up.set(Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u));
   o3.position.set(up.x * .83, up.y * .83 * .55, up.z * .83); o3.rotation.set(rand(0, 6.283), rand(0, 6.283), rand(0, 6.283)); o3.updateMatrix(); grains.setMatrixAt(i, o3.matrix); }
-grains.receiveShadow = true; rice.add(grains); thali.add(rice);
+grains.receiveShadow = false; rice.add(grains); thali.add(rice);
 
 /* luchi: puffed, blistered */
 const luchiTex = foodTex({ base: "#e8c27a", dark: "#b07a34", light: "#fff0c8", specks: [["#a8682a", 50, 5], ["#7a4a1a", 25, 3]], bump: 5 });
 const luchiMat = new THREE.MeshPhysicalMaterial({ ...luchiTex, roughness: .45, clearcoat: .45, clearcoatRoughness: .3, envMapIntensity: .7 });
-const luchis = [0, 1].map(i => { const l = new THREE.Mesh(lumpy(new THREE.SphereGeometry(.5, 48, 18), .06, .8), luchiMat); l.scale.set(1, .2, 1); l.position.set(.6 + i * .22, 0, .62 + i * .08); l.castShadow = true; thali.add(l); return l; });
+photo(luchiMat, UP + "0/0b/Fulko_luchi_-_Home_Made_-_Howrah_-_West_Bengal_-_019.jpg", .5, .42, .3, 4, 1.1, 0xf0d6a4);
+const luchiGeo = planarUV(lumpy(new THREE.SphereGeometry(.5, 48, 18), .06, .8), .5);
+const luchis = [0, 1].map(i => { const l = new THREE.Mesh(luchiGeo, luchiMat); l.scale.set(1, .2, 1); l.position.set(.6 + i * .22, 0, .62 + i * .08); l.castShadow = true; thali.add(l); return l; });
 
 /* lemon wedge and a glossy green chilli */
 const lemonTex = (() => { const n = 256, [c, g] = cnv(n); g.fillStyle = "#f4ec9a"; g.fillRect(0, 0, n, n); g.fillStyle = "#e8d24a";

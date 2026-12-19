@@ -241,6 +241,7 @@ body.open .drawer{transform:none}
   .facts{gap:24px;margin-top:26px}.facts b{font-size:26px}
   .tl b{font-size:16px}.tl small{display:none}
 }
+@media (min-width:641px) and (max-aspect-ratio:115/100){.hero-copy{align-items:flex-start}.hero-copy .inner{padding-top:170px}}
 .rm .marquee .track,.rm .scroll-cue i{animation:none}
 </style>
 </head>
@@ -576,7 +577,7 @@ renderCart();
   });
 
   /* hero: pinned thali story */
-  const wide = () => innerWidth > 760;
+  const wide = () => innerWidth > 760 && innerWidth / innerHeight >= 1.15;
   const place = () => {
     const W = innerWidth, H = innerHeight, mob = !wide();
     const pos = {
@@ -703,10 +704,10 @@ scene.add(new THREE.Points(dGeo, new THREE.ShaderMaterial({ uniforms: U, transpa
 let base = { x: 0, y: 0, z: 0, s: 1 }, mid = { x: 0, y: 0, z: 0, s: 1 };
 function size() {
   const w = hero.clientWidth, h = hero.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
-  const mob = w <= 760;
+  const mob = w <= 760 || w / h < 1.15;
   camera.fov = mob ? 42 : 32; camera.updateProjectionMatrix();
   camera.position.set(0, mob ? 9 : 7.4, mob ? 9.5 : 8.6); camera.lookAt(0, mob ? -.6 : -.2, 0);
-  base = mob ? { x: 0, y: 0, z: 7.2, s: .58 } : { x: Math.min(3.8, 1.46 * camera.aspect), y: 0, z: .4, s: .74 };
+  base = mob ? { x: 0, y: 0, z: w > 760 ? 6.2 : 7.2, s: w > 760 ? .66 : .58 } : { x: Math.min(3.8, 1.46 * camera.aspect), y: 0, z: .4, s: .74 };
   mid = mob ? { x: 0, y: 0, z: -.9, s: .56 } : { x: 0, y: -.55, z: .2, s: .7 };
 }
 size(); addEventListener("resize", size);
